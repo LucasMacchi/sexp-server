@@ -2,9 +2,11 @@ import { Controller, Post, Body, Patch, Param, Get, UseGuards } from '@nestjs/co
 import { DataService } from './data.service';
 import { userGuard } from 'src/user/userAuth.guard';
 import types from '../jsons/types.json'
+import ministerioDto from 'src/Dtos/ministerioDto';
+import { HttpService } from '@nestjs/axios';
 @Controller('data')
 export class DataController {
-    constructor(private dataService: DataService) {}
+    constructor(private dataService: DataService,private httpService:HttpService) {}
     
     @UseGuards(userGuard)
     @Get('tipos')
@@ -30,6 +32,10 @@ export class DataController {
     @Get('estados')
     async getEstados () {
         return this.dataService.getterEstados()
+    }
+    @Get('redData')
+    async getRedData (@Body() ministerioUrl: ministerioDto) {
+        return this.dataService.redData(ministerioUrl.ministerio,this.httpService)
     }
     /*
     @UseGuards(userGuard)

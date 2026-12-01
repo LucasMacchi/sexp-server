@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { firstValueFrom } from 'rxjs';
 import clientReturner from 'src/utils/clientReturner';
+import { HttpService } from '@nestjs/axios';
 
 @Injectable()
 export class DataService {
@@ -70,5 +72,58 @@ export class DataService {
         await conn.query(sql)
         await conn.end()
         return `Cliente ${cliente} creado.`
+    }
+
+    async redData (ministerioUrl: string, httpService: HttpService) {
+        let ipPublica: string | null = null;
+
+            try {
+            const ipRes = await firstValueFrom(
+                httpService.get<string>("https://api.ipify.org", {
+                timeout: 5000,
+                responseType: "text",
+                }),
+            );
+            ipPublica = String(ipRes.data).trim();
+            } catch (ipErr: any) {
+            return {
+                ipPublica: null,
+                ipError: ipErr?.code || ipErr?.message || "Error obteniendo IP pública",
+            };
+            }
+
+            try {
+            const res = await firstValueFrom(
+                httpService.get(ministerioUrl, {
+                timeout: 10000,
+                headers: {
+                    "User-Agent": "Mozilla/5.0",
+                    Accept: "*/*",
+                },
+                validateStatus: () => true,
+                }),
+            );
+
+            const bodyPreview =
+                typeof res.data === "string"
+                ? res.data.slice(0, 400)
+                : JSON.stringify(res.data).slice(0, 400);
+
+            return {
+                ipPublica,
+                status: res.status,
+                statusText: res.statusText,
+                headers: res.headers,
+                bodyPreview,
+            };
+            } catch (err: any) {
+            return {
+                ipPublica,
+                errorName: err?.name,
+                errorCode: err?.code,
+                causeCode: err?.cause?.code,
+                message: err?.message,
+            };
+        }
     }
 }
