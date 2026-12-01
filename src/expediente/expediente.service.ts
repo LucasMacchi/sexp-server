@@ -258,6 +258,7 @@ export class ExpedienteService {
             if(i === 0) movs.push(`${m.fecha} ${m.hora} - ${m.origen} - ${m.situacionDestino}`) 
             if(i < 5 && i > 0) movs.push(`${m.fecha} ${m.hora} - ${m.origen} - ${m.situacionDestino}`)
         });
+        console.log(movs)
         return movs
     }
 
